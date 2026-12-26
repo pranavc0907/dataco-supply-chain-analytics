@@ -23,6 +23,8 @@ CHART_SECTIONS = [
     ("08_market_profit_vs_late_rate.png", "PS8 · Region Comparison: Late Rate vs. Profit Margin", "Bottom-right quadrant regions (notably Western Europe & Pacific Asia subregions) combine above-median delays with below-median margin."),
     ("09_order_status_breakdown.png", "PS11 · Order Status Distribution", "10.92% of all orders (7,183 / 65,752) sit in risk statuses: ON_HOLD (5.51%), SUSPECTED_FRAUD (2.26%), CANCELED (2.08%), and PAYMENT_REVIEW (1.07%)."),
     ("10_fraud_cancel_by_payment_and_market.png", "PS11 · Fraud & Cancellation Concentration", "100% of CANCELED (1,367) and SUSPECTED_FRAUD (1,488) orders occur on TRANSFER (15.79% combined rate). DEBIT holds 100% of ON_HOLD; PAYMENT holds 100% of PAYMENT_REVIEW; CASH is 100% CLOSED."),
+    ("11_ml_late_delivery_eval.png", "Phase 5 ML · Late-Delivery Risk Classifier (Leak-Free)", "Random Forest achieves ROC-AUC 0.777 (89.7% precision) on a chronological holdout using pre-shipment features only. Permutation importance uncovered a hard 12:00 noon cutoff on Same Day orders: 0% late before noon vs. 100% late from 12:00–23:59."),
+    ("12_ml_demand_forecast.png", "Phase 5 ML · Monthly Demand Forecasting", "Evaluated on the stable catalog regime (2017-04..09), winning models achieve 3.97%–5.02% MAPE across Total Portfolio and the top 5 categories (Ridge Lag wins 4 of 6). After 2017-10, the catalog switches abruptly and historical top-5 categories drop to zero."),
 ]
 
 

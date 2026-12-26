@@ -2,7 +2,7 @@
 
 **End-to-end SQL & Python analysis of 65,752 global orders (180,519 line items, $33.05M net sales)** diagnosing late deliveries, shipping-mode SLA mismatches, margin leakage, regional profitability, and order-status risk—with quantified business recommendations.
 
-> **Quick Links:** [Executive Summary](docs/executive_summary.md) · [Quantified Recommendations](docs/recommendations.md) · [SQL Analysis (MySQL 8.0)](sql/02_analysis.sql) · [Visual HTML Report](report.html) · [Full Project Guide](docs/PROJECT_GUIDE.md)
+> **Quick Links:** [Live Visual Report (GitHub Pages)](https://pranavc0907.github.io/dataco-supply-chain-analytics/report.html) · [Executive Summary](docs/executive_summary.md) · [Quantified Recommendations](docs/recommendations.md) · [ML Results](ml/metrics_summary.md) · [Power BI Kit](dashboard/README.md) · [SQL Analysis (MySQL 8.0)](sql/02_analysis.sql)
 
 ---
 
@@ -37,7 +37,15 @@
 ![Cost of Delay Exposure](outputs/charts/05_cost_of_delay_exposure.png)
 ![Region Comparison Bubble Scatter](outputs/charts/08_market_profit_vs_late_rate.png)
 
-*(All 10 annotated charts live in [outputs/charts/](outputs/charts/), or view them together inside the self-contained [report.html](report.html).)*
+*(All 12 annotated charts live in [outputs/charts/](outputs/charts/), or view them together inside the live [visual HTML report](https://pranavc0907.github.io/dataco-supply-chain-analytics/report.html).)*
+
+---
+
+## Phase 5 (ML) & Phase 6 (Power BI)
+
+- **Late-Delivery Classifier ([`ml/01_late_delivery_model.py`](ml/01_late_delivery_model.py)):** Leak-free chronological holdout (`62,897` deliverable orders). **Random Forest** hits **ROC-AUC = 0.777** (`89.7%` precision; stable across the late-2017 shift: `0.774` vs. `0.779`). Permutation importance uncovered a **hard 12:00 noon cutoff on `Same Day` orders** (`0.0%` late before `12:00` vs. **`100.0%` late** from `12:00–23:59`).
+- **Demand Forecasting ([`ml/02_demand_forecast.py`](ml/02_demand_forecast.py)):** 6-month recursive forecast inside the stable catalog regime (`2017-04` to `2017-09`), shading the `2017-10+` catalog shift where historical top-5 categories drop to 0. **Ridge Lag Model** wins 4 of 6 series (**4.87% MAPE** on Total Portfolio); all winning models achieve **3.97%–5.02% MAPE**. Full metrics: [`ml/metrics_summary.md`](ml/metrics_summary.md).
+- **Power BI Dashboard Kit ([`dashboard/`](dashboard/README.md)):** Ready-to-use [`dax_measures.dax`](dashboard/dax_measures.dax), custom theme [`dataco_theme.json`](dashboard/dataco_theme.json), and 3-page star-schema [`build_guide.md`](dashboard/build_guide.md) for assembling `dataco_dashboard.pbix` in Power BI Desktop.
 
 ---
 
@@ -95,8 +103,8 @@ dataco-supply-chain-analytics/
 │   ├── 01_schema_and_load.sql # MySQL 8.0 normalized DDL + indexes
 │   └── 02_analysis.sql        # Phase 2: All 6 problem statements + verified insights
 ├── outputs/
-│   ├── charts/                # 10 PNG charts (committed for README preview)
-│   └── tables/                # (.gitignored) 17 generated KPI summary CSVs
+│   ├── charts/                # 12 PNG charts (10 EDA + 2 ML evaluation)
+│   └── tables/                # (.gitignored) generated KPI & ML summary CSVs
 ├── docs/
 │   ├── PROJECT_GUIDE.md       # Full file-by-file walkthrough & interview pitch
 │   ├── project_brief.md       # Scope, problem statements & metric rules
@@ -104,8 +112,8 @@ dataco-supply-chain-analytics/
 │   ├── executive_summary.md   # One-page leadership summary
 │   ├── recommendations.md     # Finding -> Evidence -> Action -> Impact
 │   └── portfolio_copy.md      # Resume bullets & LinkedIn post copy
-├── ml/                        # Phase 5 (optional): Late-delivery ML & forecasting plan
-└── dashboard/                 # Phase 6 (optional): Power BI dashboard plan
+├── ml/                        # Phase 5: Leak-free late-delivery ML & demand forecasting
+└── dashboard/                 # Phase 6: Power BI DAX, theme JSON & build guide
 ```
 
 ---

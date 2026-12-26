@@ -1,6 +1,6 @@
 # Portfolio Copy — Resume Bullets & LinkedIn Post
 
-Copy, tweak tone to match your voice, and link directly to your pushed GitHub repo (and/or `report.html` hosted on GitHub Pages).
+Copy, tweak tone to match your voice, and link directly to your live [GitHub repo](https://github.com/pranavc0907/dataco-supply-chain-analytics) and [interactive visual report](https://pranavc0907.github.io/dataco-supply-chain-analytics/report.html).
 
 ---
 
@@ -34,6 +34,8 @@ Copy, tweak tone to match your voice, and link directly to your pushed GitHub re
 >
 > Every finding ends with a quantified action and an honest data-quality caveat (like a late-2017 basket-size drop from 3.0 to 1.0 items/order).
 >
-> Full code, SQL queries, executive summary & visual report: `[paste your GitHub repo link]`
+> Full code, SQL queries, executive summary & live visual report:
+> Repo: https://github.com/pranavc0907/dataco-supply-chain-analytics
+> Live report: https://pranavc0907.github.io/dataco-supply-chain-analytics/report.html
 >
 > #DataAnalytics #SQL #Python #SupplyChain #Pandas #PortfolioProject

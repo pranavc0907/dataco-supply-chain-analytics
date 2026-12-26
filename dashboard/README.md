@@ -1,24 +1,16 @@
-# Phase 6 (Optional Upgrade) — Power BI Dashboard & Publishing
+# Phase 6 — Power BI Dashboard Assets
 
-Planned deliverables once Phases 1–4 are complete:
+Ready-to-use assets for building the 3-page interactive executive dashboard (`dataco_dashboard.pbix`) in **Power BI Desktop**:
 
-## Power BI Dashboard (`dataco_dashboard.pbix`)
-Connect directly to the normalized MySQL tables (`customers`, `products`, `orders`, `order_items`) or the CSVs in `data/processed/`.
+| File | Purpose |
+|------|---------|
+| [`build_guide.md`](build_guide.md) | Step-by-step star-schema setup, page wireframes, visuals, slicers & checklist |
+| [`dax_measures.dax`](dax_measures.dax) | Complete `_Measures` DAX library (strict order vs. line-item grain separation) + `Calendar` table |
+| [`dataco_theme.json`](dataco_theme.json) | Custom executive Power BI JSON theme matching the Matplotlib chart palette |
 
-1. **Page 1 — Executive Overview**
-   - KPI cards: Total Orders, Net Sales, Total Profit, Profit Margin %, OTD%, Late Rate %, Fulfillment %.
-   - Filters: Market, Region, Year/Month, Customer Segment, Shipping Mode.
-   - Monthly revenue & late-rate trend visual.
-2. **Page 2 — Logistics & Delays (PS1, PS3, PS5)**
-   - Scheduled vs. actual shipping days by mode.
-   - Region × Shipping Mode late-rate matrix/heatmap.
-   - Revenue/profit exposed to late deliveries vs. canceled/fraud orders.
-3. **Page 3 — Profit, Categories & Risk (PS6, PS8, PS11)**
-   - Unprofitable categories & products table (sorted by gross loss).
-   - Margin vs. discount-band chart.
-   - Region scatter plot (Late Rate vs. Profit Margin) + Order status / fraud breakdown by payment type.
+### Dashboard Pages
+1. **Executive Overview** — Headline KPI cards, monthly sales & late-rate trend (annotated with the late-2017 shift), market summary.
+2. **Logistics, SLAs & Cost of Delay (PS1, PS3, PS5)** — Scheduled vs. actual days by shipping mode, Region × Mode late-rate heatmap, revenue/profit exposure.
+3. **Profitability, Discounts & Order Risk (PS6, PS8, PS11)** — Gross negative profit by category, discount-band margin erosion, region bubble scatter, payment × order-status risk.
 
-## Publishing Checklist
-- Save screenshots of all 3 dashboard pages in `dashboard/screenshots/`.
-- Embed key chart & dashboard images in the root `README.md`.
-- Add concise case study (Problem -> Method -> Findings -> Impact) to portfolio site, CV, and LinkedIn post.
+> **Note:** Because `.pbix` files are proprietary binaries, open Power BI Desktop, follow [`build_guide.md`](build_guide.md), save `dashboard/dataco_dashboard.pbix`, and export page screenshots to `dashboard/screenshots/`.

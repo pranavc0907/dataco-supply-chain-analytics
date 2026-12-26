@@ -1,18 +1,16 @@
-# Phase 5 (Optional Upgrade) — ML & Forecasting
+# Phase 5 — Machine Learning & Demand Forecasting
 
-Planned extensions once Phases 1–4 are complete:
+Completed scikit-learn extensions built strictly on pre-shipment / non-leaking features with chronological splits:
 
-1. **Late-Delivery Classifier (PS13)**
-   - Goal: Flag orders at risk of late delivery **before** they ship.
-   - Important anti-leakage rule: **Exclude** `days_for_shipping_real`, `delay_days`, `delivery_status`, `order_to_ship_days`, and `shipping_date` from model features! Only use information known at order placement (`shipping_mode`, `days_for_shipment_scheduled`, `order_region`, `market`, `category_name`, `customer_segment`, `order_month`/day-of-week, `payment_type`, `order_item_quantity`, `order_item_discount_rate`).
-   - Models: Logistic Regression baseline -> Random Forest classifier.
-   - Metrics: Precision, Recall, F1-score, ROC-AUC, and permutation / feature importance.
-2. **Monthly Demand Forecasting (PS14)**
-   - Goal: Forecast next-month units sold for top categories.
-   - Approach: Time-based train/test split (no random shuffle!), seasonal naive baseline -> rolling average / Prophet or SARIMA / gradient-boosted lag features.
-   - Metrics: MAE, RMSE, MAPE.
+| File | Purpose | Headline Result |
+|------|---------|-----------------|
+| [`01_late_delivery_model.py`](01_late_delivery_model.py) | Order-level late-delivery classifier (Baseline, Logistic Regression, Random Forest, HistGradientBoosting) | **Random Forest ROC-AUC = 0.777** (Precision 89.7%); uncovered hard `12:00` noon cutoff on `Same Day` orders |
+| [`02_demand_forecast.py`](02_demand_forecast.py) | 6-month recursive demand forecast (Seasonal Naive, 3-Mo Rolling Mean, Ridge Lag Model) | **Ridge Lag MAPE = 4.87%** on Total Portfolio; winning models **3.97%–5.02% MAPE** across top 5 categories |
+| [`metrics_summary.md`](metrics_summary.md) | Full metric tables, anti-leakage rules, `Same Day` cutoff discovery & late-2017 catalog shift note | Charts saved to `outputs/charts/11_*.png` and `12_*.png` |
 
-Suggested files to add later:
-- `ml/01_late_delivery_model.py`
-- `ml/02_demand_forecast.py`
-- `ml/metrics_summary.md`
+### Run Phase 5
+```bash
+pip install scikit-learn
+python ml/01_late_delivery_model.py
+python ml/02_demand_forecast.py
+```

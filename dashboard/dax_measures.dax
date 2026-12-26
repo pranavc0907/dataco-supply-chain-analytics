@@ -1,0 +1,220 @@
+// =============================================================================
+// DataCo Global Supply Chain Analytics — Power BI DAX Measures
+// =============================================================================
+// Load the 4 normalized tables from data/processed/ (or MySQL 8.0):
+//   - customers   (customer_id PK)
+//   - products    (product_card_id PK)
+//   - orders      (order_id PK, customer_id FK)
+//   - order_items (order_item_id PK, order_id FK, product_card_id FK)
+// Create a Calendar table marked as Date Table (linked to orders[order_date]).
+// Create an empty table named _Measures and paste these measures into it.
+// =============================================================================
+
+// ---------- 1. Core Volume & Financial KPIs (Order & Line-Item Grains) ----------
+
+Total Orders =
+DISTINCTCOUNT(orders[order_id])
+
+Total Line Items =
+COUNTROWS(order_items)
+
+Total Units Sold =
+SUM(order_items[order_item_quantity])
+
+Gross Sales =
+SUM(order_items[gross_sales])
+
+Net Sales =
+SUM(order_items[net_sales])
+
+Total Discount =
+SUM(order_items[order_item_discount])
+
+Total Profit =
+SUM(order_items[profit])
+
+Weighted Profit Margin % =
+DIVIDE([Total Profit], [Net Sales], 0)
+
+Profit per Order =
+DIVIDE([Total Profit], [Total Orders], 0)
+
+Avg Order Value (Net) =
+DIVIDE([Net Sales], [Total Orders], 0)
+
+Avg Items per Order =
+DIVIDE([Total Line Items], [Total Orders], 0)
+
+Avg Discount Rate % =
+AVERAGE(order_items[order_item_discount_rate])
+
+// ---------- 2. Delivery SLA & Reliability KPIs (Order Grain) ----------
+
+Deliverable Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[is_deliverable] = 1
+)
+
+Late Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[is_deliverable] = 1,
+    orders[is_late] = 1
+)
+
+On-Time Orders =
+[Deliverable Orders] - [Late Orders]
+
+On-Time Delivery Rate % =
+DIVIDE([On-Time Orders], [Deliverable Orders], 0)
+
+Late Delivery Rate % =
+DIVIDE([Late Orders], [Deliverable Orders], 0)
+
+Avg Scheduled Shipping Days =
+CALCULATE(
+    AVERAGE(orders[days_for_shipment_scheduled]),
+    orders[is_deliverable] = 1
+)
+
+Avg Actual Shipping Days =
+CALCULATE(
+    AVERAGE(orders[days_for_shipping_real]),
+    orders[is_deliverable] = 1
+)
+
+Avg Delay Days =
+CALCULATE(
+    AVERAGE(orders[delay_days]),
+    orders[is_deliverable] = 1
+)
+
+// ---------- 3. Fulfillment & Order-Risk KPIs (Order Grain) ----------
+
+Fulfilled Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[order_status] IN {"COMPLETE", "CLOSED"}
+)
+
+Fulfillment Rate % =
+DIVIDE([Fulfilled Orders], [Total Orders], 0)
+
+Canceled Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[order_status] = "CANCELED"
+)
+
+Suspected Fraud Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[order_status] = "SUSPECTED_FRAUD"
+)
+
+Cancel & Fraud Orders =
+[Canceled Orders] + [Suspected Fraud Orders]
+
+Cancel & Fraud Rate % =
+DIVIDE([Cancel & Fraud Orders], [Total Orders], 0)
+
+On-Hold Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[order_status] = "ON_HOLD"
+)
+
+// ---------- 4. Cost of Delay & Exposure (Line-Item Grain via orders) ----------
+
+Revenue Exposed to Late =
+CALCULATE(
+    [Net Sales],
+    orders[is_deliverable] = 1,
+    orders[is_late] = 1
+)
+
+Revenue Exposed Share % =
+DIVIDE([Revenue Exposed to Late], [Net Sales], 0)
+
+Profit Exposed to Late =
+CALCULATE(
+    [Total Profit],
+    orders[is_deliverable] = 1,
+    orders[is_late] = 1
+)
+
+Revenue Lost (Cancel/Fraud) =
+CALCULATE(
+    [Net Sales],
+    orders[order_status] IN {"CANCELED", "SUSPECTED_FRAUD"}
+)
+
+Revenue Lost Share % =
+DIVIDE([Revenue Lost (Cancel/Fraud)], [Net Sales], 0)
+
+Profit Lost (Cancel/Fraud) =
+CALCULATE(
+    [Total Profit],
+    orders[order_status] IN {"CANCELED", "SUSPECTED_FRAUD"}
+)
+
+// ---------- 5. Profitability Leakage (Line-Item Grain) ----------
+
+Unprofitable Line Items =
+CALCULATE(
+    COUNTROWS(order_items),
+    order_items[profit] < 0
+)
+
+Unprofitable Line Item % =
+DIVIDE([Unprofitable Line Items], [Total Line Items], 0)
+
+Gross Negative Profit =
+CALCULATE(
+    SUM(order_items[profit]),
+    order_items[profit] < 0
+)
+
+// ---------- 6. Time Intelligence (Requires Calendar Date Table) ----------
+
+Orders Prior Month =
+CALCULATE(
+    [Total Orders],
+    DATEADD('Calendar'[Date], -1, MONTH)
+)
+
+Orders MoM % =
+DIVIDE([Total Orders] - [Orders Prior Month], [Orders Prior Month], BLANK())
+
+Net Sales Prior Month =
+CALCULATE(
+    [Net Sales],
+    DATEADD('Calendar'[Date], -1, MONTH)
+)
+
+Net Sales MoM % =
+DIVIDE([Net Sales] - [Net Sales Prior Month], [Net Sales Prior Month], BLANK())
+
+Late Rate Prior Month =
+CALCULATE(
+    [Late Delivery Rate %],
+    DATEADD('Calendar'[Date], -1, MONTH)
+)
+
+Late Rate MoM (pp) =
+([Late Delivery Rate %] - [Late Rate Prior Month]) * 100
+
+// ---------- 7. Calculated Calendar Table (New Table) ----------
+// Paste this as a New Table in Power BI Desktop, then mark as Date Table:
+//
+// Calendar =
+// ADDCOLUMNS(
+//     CALENDAR(MIN(orders[order_date]), MAX(orders[order_date])),
+//     "Year", YEAR([Date]),
+//     "Quarter", "Q" & QUARTER([Date]),
+//     "Month Number", MONTH([Date]),
+//     "Month", FORMAT([Date], "MMM"),
+//     "Year-Month", FORMAT([Date], "YYYY-MM"),
+//     "Month Start", DATE(YEAR([Date]), MONTH([Date]), 1)
+// )
