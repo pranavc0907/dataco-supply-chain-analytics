@@ -1,0 +1,50 @@
+# Phase 4 — Findings & Quantified Recommendations
+
+All metrics below are verified from [outputs/tables](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables) across **65,752 orders** (**180,519 line items**, `2015-01-01` to `2018-01-31`).
+
+---
+
+## PS1 — Late Delivery Root Causes (Delivery & Logistics)
+- **Finding:** Late delivery is **systemic across regions** (52.6%–60.0% across 23 regions) and **concentrated in volume** inside Western Europe (5,585 late orders, 58.4%), Central America (5,156, 57.3%), and South America (2,696, 56.9%). By category (line-item grain), *Cleats* (13,496 late items), *Men's Footwear* (12,121), *Women's Apparel* (11,476), *Indoor/Outdoor Games* (10,565), and *Fishing* (9,516) drive the largest volume, while *Lacrosse* (62.6%), *Pet Supplies* (61.4%), and *Cameras* (61.2%) have the highest late rates (among categories with ≥300 deliverable items).
+- **Evidence:** [kpi_by_region.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_region.csv), [kpi_by_region_mode.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_region_mode.csv), [kpi_by_category.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_category.csv); charts `02_top_regions_late_deliveries.png` and `03_late_rate_heatmap_region_mode.png`.
+- **Recommended Action:** Prioritize dispatch/carrier root-cause audits in the **top 3 volume regions** (*Western Europe*, *Central America*, *South America* = **37.3%** of all late orders) focusing first on **expedited tiers** (First & Second Class), rather than launching 23 separate regional fixes.
+- **Estimated Impact:** Reducing late delivery rate by **10 percentage points** in just the top 3 regions eliminates **~2,330 late orders** (~**6.5%** of all global late deliveries).
+
+## PS3 — Shipping Mode Performance (Delivery & Logistics)
+- **Finding:** **First Class is faster than Standard Class (2.00d vs. 3.99d actual) and generates the highest profit per order ($63.81), yet misses its promised SLA 100.0% of the time** (9,602 / 9,602 deliverable orders; scheduled 1.0d vs. actual 2.0d). **Second Class** misses **79.99%** (scheduled 2.0d vs. actual 4.0d, literally the same actual speed as Standard!). **Same Day** misses **48.37%** (scheduled 0.0d vs. actual 0.48d). **Standard Class** is the only reliable tier (**39.85%** late; avg delay **-0.01d**).
+- **Evidence:** [kpi_by_shipping_mode.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_shipping_mode.csv); chart `01_late_rate_by_shipping_mode.png`.
+- **Recommended Action:** Do **not** blindly shift First Class customers to Standard (that doubles wait time and risks losing DataCo's highest-profit tier). Instead: (1) audit why Second Class takes **4.0d** (identical to Standard's 3.99d!) and either speed it up to 2–3d or retire/reprice it; (2) immediately recalibrate promised SLAs to realistic actuals (**First Class → 2d, Second Class → 3–4d**) while fixing the 1-day dispatch lag.
+- **Estimated Impact:** Realigning SLAs for First and Second Class immediately addresses **19,405 late orders** (**53.8%** of all late deliveries globally), cutting the reported late-delivery rate from **57.3%** to **~26.5%** while preserving **$63.81** profit/order on First Class. (Actual operational cut of 1 day on First/Second Class delivers true customer-experience improvement.)
+
+## PS5 — Cost of Delay (Profit & Revenue)
+- **Finding:** **$18.08M in net sales (54.71% of total)** and **$2.14M in profit (53.95%)** are **exposed to late deliveries** (36,048 orders; 11.83% margin vs. 12.29% on-time). Separately, **$1.41M in net sales (4.26%)** and **$160.5K in profit (4.05%)** are **lost** to `CANCELED` and `SUSPECTED_FRAUD` orders (2,855 orders; 11.38% margin).
+- **Evidence:** [cost_of_delay_summary.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/cost_of_delay_summary.csv); chart `05_cost_of_delay_exposure.png`.
+- **Recommended Action:** Rank operational investments by **dollar exposure** rather than raw order count alone—combining First/Second Class reliability (protecting the **$18.08M** late-exposed pool) with upfront `TRANSFER` order screening (protecting the **$1.41M** cancel/fraud pool).
+- **Estimated Impact:** Every **10%** reduction in late deliveries removes **~$1.81M** in net revenue (**~$214K** profit) from late-delivery exposure; preventing **25%** of avoidable cancellations/fraud protects **~$352K** revenue (**~$40K** profit).
+
+## PS6 — Unprofitable Products (Profit & Revenue)
+- **Finding:** Every product category is net profitable overall (0 negative-total-profit categories), **but 18.71% of all line items lose money**—accumulating **-$3.88M in gross negative profit**, nearly matching DataCo's entire **$3.97M** net profit! Only **3 individual products** have negative net total profit (*SOLE E35 Elliptical*: **-$965**, *Bushnell Pro X7 Rangefinder*: **-$256**, *SOLE E25 Elliptical*: **-$170**), while high-volume categories leak the most gross dollars: *Fishing* (**-$729K**), *Cleats* (**-$453K**), *Camping & Hiking* (**-$443K**), *Cardio Equipment* (**-$403K**), and *Water Sports* (**-$335K**). Margin compresses slightly as discounts rise: **13.09%** (`0%` discount) → **12.36%** (`6–10%`) → **11.65%** (`21%+`). Lowest-margin categories are *Strength Training* (**0.68%**), *As Seen on TV!* (**3.86%**), and *Men's Clothing* (**5.10%**).
+- **Evidence:** [kpi_by_category.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_category.csv), [kpi_by_product.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_product.csv), [kpi_by_discount_band.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_discount_band.csv); charts `06_top_unprofitable_categories.png` and `07_discount_band_profit_margin.png`.
+- **Recommended Action:** (1) Investigate the root cause of the ~18.7% negative-profit rows (DataCo lacks explicit shipping-cost/return-cost columns, so confirm ERP cost allocations); (2) cap discretionary discounts above **15%** on low-margin categories (*Strength Training*, *As Seen on TV!*, *Men's Clothing*); (3) review pricing/vendor terms on the 3 net-loss SKUs.
+- **Estimated Impact:** Eliminating just **10%** of gross negative-profit events recovers **~$388K** in profit (+**9.8%** lift to DataCo's total **$3.97M** profit). Moving `21%+` discounted orders (`$3.17M` net sales) from **11.65%** to the `6–10%` band margin (**12.36%**) adds **~$22.5K** in margin directly.
+
+## PS8 — Market and Region Comparison (Customers & Markets)
+- **Finding:** Late delivery rate barely varies by market (**56.55% Africa** to **57.68% Pacific Asia**), but **profitability does**:
+  - **Europe** (18,561 orders, **$9.77M** sales, **$1.17M** profit, 11.97% margin, **$63.01**/order) and **LATAM** (17,181 orders, **$9.24M** sales, **$1.12M** profit, 12.16% margin, **$65.38**/order) lead total value.
+  - **USCA** delivers the highest margin (**12.39%**) and profit/order (**$65.78**).
+  - **Pacific Asia** is the standout problem market: **17,577 orders** (#2 by volume) yet lowest margin (**11.54%**), highest late rate (**57.68%**), and **lowest profit per order ($48.80 — 25.8% below USCA)** due to fewer items/order (2.35 vs. 3.00 in LATAM/USCA).
+  - At region level, **Western Europe** combines high volume (10,010 orders), elevated delays (**58.40%**), and below-median margin (**11.81%**). **Southern Africa** (**15.09%**, $77.45/order) and **Canada** (**14.20%**, $77.35/order) lead margins.
+- **Evidence:** [kpi_by_market.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_market.csv), [kpi_by_region.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_region.csv); chart `08_market_profit_vs_late_rate.png`.
+- **Recommended Action:** Run a commercial basket-size/cross-sell campaign in **Pacific Asia** (2.35 items/order vs. 3.00 elsewhere) alongside dispatch reliability fixes in **Western Europe** and **Southeast/South/West Asia**.
+- **Estimated Impact:** Lifting Pacific Asia's profit/order halfway from **$48.80** to the global average **$60.33** (**+$5.77**/order across 17,577 orders) generates **~$101K** incremental profit (**~$203K** at full parity).
+
+## PS11 — Order Status and Fraud (Operations & Risk)
+- **Finding:** **10.92% of all orders (7,183 / 65,752)** sit in risk statuses: `ON_HOLD` (**3,624 / 5.51%**), `SUSPECTED_FRAUD` (**1,488 / 2.26%**), `CANCELED` (**1,367 / 2.08%**), and `PAYMENT_REVIEW` (**704 / 1.07%**). Crucially, **100% of every risk status maps deterministically to a single payment method**:
+  - `TRANSFER`: **100%** of `SUSPECTED_FRAUD` (8.23%) + **100%** of `CANCELED` (7.56%) = **15.79% cancel/fraud rate** (2,855 of 18,077 orders)
+  - `DEBIT`: **100%** of `ON_HOLD` (14.30% of 25,340 orders)
+  - `PAYMENT`: **100%** of `PAYMENT_REVIEW` (4.67% of 15,086 orders)
+  - `CASH`: **100%** `CLOSED` (0 risk across 7,249 orders)
+  Risk rates across markets are relatively flat (**10.33%–11.20%**), though **Canada** (`3.56%`) and **West of USA** (`2.92%`) show the highest suspected-fraud rates.
+- **Evidence:** [kpi_by_order_status.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_order_status.csv), [kpi_by_payment_type.csv](file:///C:/Users/pc200/dataco-supply-chain-analytics/outputs/tables/kpi_by_payment_type.csv); charts `09_order_status_breakdown.png` and `10_fraud_cancel_by_payment_and_market.png`.
+- **Recommended Action:** (1) Implement mandatory pre-fulfillment verification (or encourage `DEBIT`/`CASH` incentives) for **`TRANSFER`** orders; (2) audit the `DEBIT → ON_HOLD` queue (**$1.78M** net sales paused); (3) verify with engineering/payment ops whether the 1-to-1 status/payment mapping reflects an actual gateway workflow rule or synthetic labeling in this dataset.
+- **Estimated Impact:** Preventing or screening just **25%** of `TRANSFER` fraud/cancellations protects **~$352K** in revenue (**~$40K** profit) and lowers fulfillment rework on **~714** doomed orders.
